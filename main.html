@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymHub — Registro de Gimnasios</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --accent: #e8ff00;
+    --red: #ff3030;
+    --gray: #1c1c1c;
+    --mid: #2e2e2e;
+    --text-dim: #888;
+    --border: #333;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  header {
+    position: relative;
+    padding: 3rem 4rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: 'GYM';
+    position: absolute;
+    right: -2rem;
+    top: -1rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14rem;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--white); }
+
+  .header-stat {
+    text-align: right;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .header-stat strong {
+    display: block;
+    font-size: 1.8rem;
+    color: var(--white);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* LEFT PANEL - LIST */
+  .panel-list {
+    border-right: 1px solid var(--border);
+    padding: 2.5rem 3rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 120px);
+  }
+
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--gray);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 0.8rem 1rem 0.8rem 2.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text-dim); }
+
+  .search-icon {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  /* GYM CARDS */
+  .gym-list { display: flex; flex-direction: column; gap: 1px; }
+
+  .gym-card {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    animation: slideIn 0.3s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .gym-card:hover { border-color: var(--accent); background: var(--mid); }
+  .gym-card.selected { border-color: var(--accent); background: var(--mid); }
+
+  .gym-card.selected::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+  }
+
+  .gym-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.4rem;
+  }
+
+  .gym-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+
+  .gym-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    background: var(--accent);
+    color: var(--black);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .gym-badge.inactive {
+    background: var(--mid);
+    color: var(--text-dim);
+  }
+
+  .gym-meta {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: flex;
+    gap: 1rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .gym-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-dim);
+  }
+
+  .empty-state .big { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--border); }
+
+  /* RIGHT PANEL - FORM */
+  .panel-form {
+    padding: 2.5rem 3rem;
+    overflow-y: auto;
+    max-height: calc(100vh - 120px);
+  }
+
+  .form-header {
+    margin-bottom: 2rem;
+  }
+
+  .form-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .form-title span { color: var(--accent); }
+
+  .form-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* FORM FIELDS */
+  .field-group {
+    margin-bottom: 1.4rem;
+  }
+
+  .field-group label {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .field-group label .req { color: var(--accent); margin-left: 2px; }
+
+  .field-group input,
+  .field-group select,
+  .field-group textarea {
+    width: 100%;
+    background: var(--gray);
+    border: 1px solid var(--border);
+    border-top-color: #444;
+    color: var(--white);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: none;
+  }
+
+  .field-group input:focus,
+  .field-group select:focus,
+  .field-group textarea:focus {
+    border-color: var(--accent);
+    background: var(--mid);
+  }
+
+  .field-group input::placeholder,
+  .field-group textarea::placeholder { color: #555; }
+
+  .field-group textarea { resize: vertical; min-height: 80px; }
+
+  .field-group select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+  }
+
+  .field-group select option { background: var(--gray); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* CHECKBOX GRID */
+  .services-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .service-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.82rem;
+    user-select: none;
+  }
+
+  .service-check:hover { border-color: var(--accent); }
+  .service-check input { display: none; }
+
+  .service-check .check-box {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .service-check input:checked + .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .service-check input:checked + .check-box::after {
+    content: '✓';
+    font-size: 0.6rem;
+    color: var(--black);
+    font-weight: 900;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin: 1.8rem 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .section-divider::before { content: '//'; color: var(--accent); }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    padding: 0.8rem 2rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+  }
+
+  .btn-primary:hover { background: #d4e800; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--white); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+    flex: 0;
+    padding: 0.8rem 1.2rem;
+  }
+
+  .btn-danger:hover { background: var(--red); color: var(--white); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--accent);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1rem 1.5rem;
+    transform: translateY(4rem);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* DETAIL VIEW */
+  .detail-view { display: none; }
+  .detail-view.active { display: block; }
+  .form-view.hidden { display: none; }
+
+  .detail-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-stat {
+    background: var(--gray);
+    padding: 1rem 1.2rem;
+  }
+
+  .detail-stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+  }
+
+  .detail-stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+  }
+
+  .detail-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .service-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    margin: 0.2rem;
+  }
+
+  .no-selection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 70%;
+    gap: 1rem;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .no-selection .icon { font-size: 4rem; opacity: 0.2; }
+  .no-selection p { font-family: 'Space Mono', monospace; font-size: 0.75rem; line-height: 1.8; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .panel-list { border-right: none; border-bottom: 1px solid var(--border); max-height: 45vh; }
+    .panel-form { max-height: none; }
+    header { padding: 2rem; }
+    header::before { display: none; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Gym<span>Hub</span></div>
+  <div class="header-stat">
+    <strong id="totalCount">0</strong>
+    GIMNASIOS REGISTRADOS
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT: LIST -->
+  <div class="panel-list">
+    <div class="panel-title">Directorio</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Buscar gimnasio..." oninput="filterGyms()">
+    </div>
+    <div class="gym-list" id="gymList"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="big">0</div>
+      <p style="font-size:0.85rem;color:var(--text-dim)">Sin resultados</p>
+    </div>
+    <div class="empty-state" id="noGyms">
+      <div class="big">∅</div>
+      <p style="font-size:0.85rem;color:var(--text-dim)">No hay gimnasios aún.<br>Registrá el primero →</p>
+    </div>
+  </div>
+
+  <!-- RIGHT: FORM / DETAIL -->
+  <div class="panel-form">
+
+    <!-- NO SELECTION -->
+    <div class="no-selection" id="noSelection">
+      <div class="icon">🏋️</div>
+      <p>Seleccioná un gimnasio<br>para ver sus detalles<br>o registrá uno nuevo.</p>
+      <button class="btn btn-primary" style="flex:0;margin-top:1rem" onclick="showNewForm()">+ NUEVO GIMNASIO</button>
+    </div>
+
+    <!-- FORM VIEW -->
+    <div class="form-view hidden" id="formView">
+      <div class="form-header">
+        <div class="form-title" id="formTitle">NUEVO<br><span>GIMNASIO</span></div>
+        <div class="form-subtitle" id="formSubtitle">// COMPLETA LOS DATOS DEL GYM</div>
+      </div>
+
+      <div class="field-group">
+        <label>Nombre del Gimnasio <span class="req">*</span></label>
+        <input type="text" id="fNombre" placeholder="ej. Iron Temple Gym">
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label>Tipo <span class="req">*</span></label>
+          <select id="fTipo">
+            <option value="">Seleccionar...</option>
+            <option>Crossfit</option>
+            <option>Musculación</option>
+            <option>Funcional</option>
+            <option>Boxeo</option>
+            <option>Artes Marciales</option>
+            <option>Yoga / Pilates</option>
+            <option>Multidisciplina</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Estado</label>
+          <select id="fEstado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+            <option value="Próximamente">Próximamente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-divider">Ubicación</div>
+
+      <div class="field-group">
+        <label>Dirección <span class="req">*</span></label>
+        <input type="text" id="fDireccion" placeholder="Av. Corrientes 1234">
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label>Ciudad <span class="req">*</span></label>
+          <input type="text" id="fCiudad" placeholder="Corrientes">
+        </div>
+        <div class="field-group">
+          <label>Provincia</label>
+          <input type="text" id="fProvincia" placeholder="Corrientes">
+        </div>
+      </div>
+
+      <div class="section-divider">Contacto</div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label>Teléfono</label>
+          <input type="text" id="fTelefono" placeholder="+54 379 xxx xxxx">
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" id="fEmail" placeholder="gym@ejemplo.com">
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label>Instagram</label>
+          <input type="text" id="fInstagram" placeholder="@gymname">
+        </div>
+        <div class="field-group">
+          <label>Web</label>
+          <input type="text" id="fWeb" placeholder="www.gymname.com">
+        </div>
+      </div>
+
+      <div class="section-divider">Detalles</div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <label>Capacidad (personas)</label>
+          <input type="number" id="fCapacidad" placeholder="50" min="1">
+        </div>
+        <div class="field-group">
+          <label>Año de apertura</label>
+          <input type="number" id="fAnio" placeholder="2024" min="1900" max="2030">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Servicios disponibles</label>
+        <div class="services-grid">
+          <label class="service-check"><input type="checkbox" value="Vestuarios"> <span class="check-box"></span> Vestuarios</label>
+          <label class="service-check"><input type="checkbox" value="Estacionamiento"> <span class="check-box"></span> Estacionamiento</label>
+          <label class="service-check"><input type="checkbox" value="Duchas"> <span class="check-box"></span> Duchas</label>
+          <label class="service-check"><input type="checkbox" value="WiFi"> <span class="check-box"></span> WiFi</label>
+          <label class="service-check"><input type="checkbox" value="Nutricionista"> <span class="check-box"></span> Nutricionista</label>
+          <label class="service-check"><input type="checkbox" value="Tienda"> <span class="check-box"></span> Tienda</label>
+          <label class="service-check"><input type="checkbox" value="Clases grupales"> <span class="check-box"></span> Clases grupales</label>
+          <label class="service-check"><input type="checkbox" value="Entrenador personal"> <span class="check-box"></span> Entrenador personal</label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Descripción</label>
+        <textarea id="fDescripcion" placeholder="Contá algo sobre el gimnasio..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="cancelForm()">CANCELAR</button>
+        <button class="btn btn-primary" onclick="saveGym()" id="saveBtn">GUARDAR</button>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div class="detail-view" id="detailView">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem">
+        <div>
+          <div class="detail-name" id="dNombre"></div>
+          <div style="font-size:0.8rem;color:var(--text-dim);font-family:'Space Mono',monospace" id="dTipo"></div>
+        </div>
+        <span class="gym-badge" id="dBadge"></span>
+      </div>
+
+      <div class="detail-stat-grid">
+        <div class="detail-stat">
+          <div class="detail-stat-label">Ciudad</div>
+          <div class="detail-stat-value" id="dCiudad">—</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">Capacidad</div>
+          <div class="detail-stat-value" id="dCapacidad">—</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">Abierto desde</div>
+          <div class="detail-stat-value" id="dAnio">—</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">Teléfono</div>
+          <div class="detail-stat-value" id="dTel" style="font-size:0.9rem">—</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.2rem">
+        <div class="detail-stat-label" style="margin-bottom:0.5rem">Dirección</div>
+        <div style="font-size:0.9rem" id="dDireccion">—</div>
+      </div>
+
+      <div id="dEmailRow" style="margin-bottom:1.2rem;display:none">
+        <div class="detail-stat-label" style="margin-bottom:0.3rem">Email</div>
+        <div style="font-size:0.9rem;color:var(--accent)" id="dEmail"></div>
+      </div>
+
+      <div id="dSocialRow" style="margin-bottom:1.2rem;display:none">
+        <div class="detail-stat-label" style="margin-bottom:0.3rem">Redes / Web</div>
+        <div style="font-size:0.85rem;color:var(--text-dim)" id="dSocial"></div>
+      </div>
+
+      <div id="dServiciosRow" style="margin-bottom:1.5rem;display:none">
+        <div class="detail-stat-label" style="margin-bottom:0.5rem">Servicios</div>
+        <div id="dServicios"></div>
+      </div>
+
+      <div id="dDescRow" style="margin-bottom:1.5rem;display:none">
+        <div class="detail-stat-label" style="margin-bottom:0.5rem">Descripción</div>
+        <div style="font-size:0.85rem;line-height:1.7;color:var(--text-dim)" id="dDesc"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="showNewForm()">+ NUEVO</button>
+        <button class="btn btn-danger" onclick="deleteGym()">✕</button>
+        <button class="btn btn-primary" onclick="editGym()">EDITAR</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let gyms = JSON.parse(localStorage.getItem('gymhub_gyms') || '[]');
+let selectedId = null;
+let editingId = null;
+
+function render() {
+  const list = document.getElementById('gymList');
+  const noGyms = document.getElementById('noGyms');
+  const emptyState = document.getElementById('emptyState');
+  const query = document.getElementById('searchInput').value.toLowerCase();
+
+  const filtered = gyms.filter(g =>
+    g.nombre.toLowerCase().includes(query) ||
+    g.ciudad.toLowerCase().includes(query) ||
+    g.tipo.toLowerCase().includes(query)
+  );
+
+  document.getElementById('totalCount').textContent = gyms.length;
+  noGyms.style.display = gyms.length === 0 ? 'block' : 'none';
+  emptyState.style.display = gyms.length > 0 && filtered.length === 0 ? 'block' : 'none';
+
+  list.innerHTML = filtered.map(g => `
+    <div class="gym-card ${selectedId === g.id ? 'selected' : ''}" onclick="selectGym('${g.id}')">
+      <div class="gym-card-header">
+        <div class="gym-name">${g.nombre}</div>
+        <span class="gym-badge ${g.estado !== 'Activo' ? 'inactive' : ''}">${g.estado}</span>
+      </div>
+      <div class="gym-meta">
+        <span>📍 ${g.ciudad}</span>
+        <span>🏷 ${g.tipo}</span>
+        ${g.capacidad ? `<span>👤 ${g.capacidad}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterGyms() { render(); }
+
+function selectGym(id) {
+  selectedId = id;
+  const gym = gyms.find(g => g.id === id);
+  if (!gym) return;
+
+  document.getElementById('noSelection').style.display = 'none';
+  document.getElementById('formView').classList.add('hidden');
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('detailView').classList.add('active');
+
+  document.getElementById('dNombre').textContent = gym.nombre;
+  document.getElementById('dTipo').textContent = gym.tipo;
+  document.getElementById('dBadge').textContent = gym.estado;
+  document.getElementById('dBadge').className = 'gym-badge' + (gym.estado !== 'Activo' ? ' inactive' : '');
+  document.getElementById('dCiudad').textContent = gym.ciudad || '—';
+  document.getElementById('dCapacidad').textContent = gym.capacidad ? gym.capacidad + ' pers.' : '—';
+  document.getElementById('dAnio').textContent = gym.anio || '—';
+  document.getElementById('dTel').textContent = gym.telefono || '—';
+  document.getElementById('dDireccion').textContent = [gym.direccion, gym.provincia].filter(Boolean).join(', ') || '—';
+
+  const emailRow = document.getElementById('dEmailRow');
+  if (gym.email) { emailRow.style.display = 'block'; document.getElementById('dEmail').textContent = gym.email; }
+  else emailRow.style.display = 'none';
+
+  const socialRow = document.getElementById('dSocialRow');
+  const socials = [gym.instagram, gym.web].filter(Boolean).join('  ·  ');
+  if (socials) { socialRow.style.display = 'block'; document.getElementById('dSocial').textContent = socials; }
+  else socialRow.style.display = 'none';
+
+  const servRow = document.getElementById('dServiciosRow');
+  if (gym.servicios && gym.servicios.length) {
+    servRow.style.display = 'block';
+    document.getElementById('dServicios').innerHTML = gym.servicios.map(s => `<span class="service-tag">${s}</span>`).join('');
+  } else servRow.style.display = 'none';
+
+  const descRow = document.getElementById('dDescRow');
+  if (gym.descripcion) { descRow.style.display = 'block'; document.getElementById('dDesc').textContent = gym.descripcion; }
+  else descRow.style.display = 'none';
+
+  render();
+}
+
+function showNewForm() {
+  editingId = null;
+  selectedId = null;
+  clearForm();
+  document.getElementById('formTitle').innerHTML = 'NUEVO<br><span>GIMNASIO</span>';
+  document.getElementById('formSubtitle').textContent = '// COMPLETA LOS DATOS DEL GYM';
+  document.getElementById('saveBtn').textContent = 'GUARDAR';
+  document.getElementById('noSelection').style.display = 'none';
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('formView').classList.remove('hidden');
+  render();
+}
+
+function editGym() {
+  const gym = gyms.find(g => g.id === selectedId);
+  if (!gym) return;
+  editingId = gym.id;
+  document.getElementById('formTitle').innerHTML = 'EDITAR<br><span>GIMNASIO</span>';
+  document.getElementById('formSubtitle').textContent = '// MODIFICA LOS DATOS';
+  document.getElementById('saveBtn').textContent = 'ACTUALIZAR';
+  document.getElementById('fNombre').value = gym.nombre;
+  document.getElementById('fTipo').value = gym.tipo;
+  document.getElementById('fEstado').value = gym.estado;
+  document.getElementById('fDireccion').value = gym.direccion;
+  document.getElementById('fCiudad').value = gym.ciudad;
+  document.getElementById('fProvincia').value = gym.provincia;
+  document.getElementById('fTelefono').value = gym.telefono;
+  document.getElementById('fEmail').value = gym.email;
+  document.getElementById('fInstagram').value = gym.instagram;
+  document.getElementById('fWeb').value = gym.web;
+  document.getElementById('fCapacidad').value = gym.capacidad;
+  document.getElementById('fAnio').value = gym.anio;
+  document.getElementById('fDescripcion').value = gym.descripcion;
+  document.querySelectorAll('.service-check input').forEach(cb => {
+    cb.checked = gym.servicios && gym.servicios.includes(cb.value);
+  });
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('formView').classList.remove('hidden');
+}
+
+function saveGym() {
+  const nombre = document.getElementById('fNombre').value.trim();
+  const tipo = document.getElementById('fTipo').value;
+  const ciudad = document.getElementById('fCiudad').value.trim();
+
+  if (!nombre || !tipo || !ciudad) {
+    showToast('⚠ Completá los campos obligatorios');
+    return;
+  }
+
+  const servicios = [...document.querySelectorAll('.service-check input:checked')].map(cb => cb.value);
+
+  const data = {
+    nombre,
+    tipo,
+    estado: document.getElementById('fEstado').value,
+    direccion: document.getElementById('fDireccion').value.trim(),
+    ciudad,
+    provincia: document.getElementById('fProvincia').value.trim(),
+    telefono: document.getElementById('fTelefono').value.trim(),
+    email: document.getElementById('fEmail').value.trim(),
+    instagram: document.getElementById('fInstagram').value.trim(),
+    web: document.getElementById('fWeb').value.trim(),
+    capacidad: document.getElementById('fCapacidad').value,
+    anio: document.getElementById('fAnio').value,
+    descripcion: document.getElementById('fDescripcion').value.trim(),
+    servicios,
+  };
+
+  if (editingId) {
+    const idx = gyms.findIndex(g => g.id === editingId);
+    gyms[idx] = { ...gyms[idx], ...data };
+    selectedId = editingId;
+    showToast('✓ Gimnasio actualizado');
+    localStorage.setItem('gymhub_gyms', JSON.stringify(gyms));
+    render();
+    selectGym(editingId);
+  } else {
+    const gym = { id: Date.now().toString(), ...data };
+    gyms.unshift(gym);
+    selectedId = gym.id;
+    showToast('✓ Gimnasio registrado');
+    localStorage.setItem('gymhub_gyms', JSON.stringify(gyms));
+    render();
+    selectGym(gym.id);
+  }
+
+  document.getElementById('formView').classList.add('hidden');
+}
+
+function deleteGym() {
+  if (!confirm('¿Eliminar este gimnasio?')) return;
+  gyms = gyms.filter(g => g.id !== selectedId);
+  selectedId = null;
+  localStorage.setItem('gymhub_gyms', JSON.stringify(gyms));
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('noSelection').style.display = 'flex';
+  showToast('✕ Gimnasio eliminado');
+  render();
+}
+
+function cancelForm() {
+  document.getElementById('formView').classList.add('hidden');
+  if (selectedId) {
+    selectGym(selectedId);
+  } else {
+    document.getElementById('noSelection').style.display = 'flex';
+  }
+}
+
+function clearForm() {
+  ['fNombre','fDireccion','fCiudad','fProvincia','fTelefono','fEmail','fInstagram','fWeb','fCapacidad','fAnio','fDescripcion'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fTipo').value = '';
+  document.getElementById('fEstado').value = 'Activo';
+  document.querySelectorAll('.service-check input').forEach(cb => cb.checked = false);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+render();
+if (gyms.length === 0) {
+  document.getElementById('noSelection').style.display = 'flex';
+} else {
+  document.getElementById('noSelection').style.display = 'flex';
+}
+</script>
+</body>
+</html>
